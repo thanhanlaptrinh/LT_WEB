@@ -1,0 +1,104 @@
+@model IEnumerable<LTW09.Models.Category>
+@{
+    ViewData["Title"] = "Quản lý danh mục";
+    var stats = ViewBag.CategoryStats as Dictionary<int, (int Total, int Active)> ?? new();
+}
+
+<section class="section" style="background:var(--paper);min-height:80vh;">
+    <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
+            <div>
+                <p class="section-label">QUẢN TRỊ</p>
+                <h1 style="font-size:2rem;margin:0;">Quản lý danh mục hoa</h1>
+            </div>
+            <a asp-action="Create" class="btn btn-petal">+ Thêm danh mục mới</a>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div style="background:#e8f5e9;border-left:4px solid #4caf50;padding:.9rem 1.2rem;margin-bottom:1.5rem;font-size:.84rem;">
+                ✓ @TempData["Success"]
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div style="background:#ffebee;border-left:4px solid #f44336;padding:.9rem 1.2rem;margin-bottom:1.5rem;font-size:.84rem;">
+                ✕ @TempData["Error"]
+            </div>
+        }
+
+        <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:.84rem;">
+                <thead>
+                    <tr style="border-bottom:2px solid var(--line);text-align:left;">
+                        <th style="padding:.7rem .8rem;">ID</th>
+                        <th style="padding:.7rem .8rem;">Tên danh mục</th>
+                        <th style="padding:.7rem .8rem;">Slug (URL)</th>
+                        <th style="padding:.7rem .8rem;">Mô tả</th>
+                        <th style="padding:.7rem .8rem;text-align:center;">Số sản phẩm</th>
+                        <th style="padding:.7rem .8rem;text-align:center;">Trạng thái</th>
+                        <th style="padding:.7rem .8rem;text-align:right;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        var (total, active) = stats.ContainsKey(c.CategoryId) ? stats[c.CategoryId] : (0, 0);
+                        <tr style="border-bottom:1px solid var(--line);@(!c.IsActive ? "opacity:.55;background:#fafafa;" : "")">
+                            <td style="padding:.6rem .8rem;color:var(--muted);">#@c.CategoryId</td>
+                            <td style="padding:.6rem .8rem;">
+                                <strong>@c.Name</strong>
+                            </td>
+                            <td style="padding:.6rem .8rem;color:var(--muted);font-family:monospace;font-size:.8rem;">
+                                @c.Slug
+                            </td>
+                            <td style="padding:.6rem .8rem;max-width:320px;color:var(--muted);">
+                                @(string.IsNullOrWhiteSpace(c.Description) ? "—" : c.Description)
+                            </td>
+                            <td style="padding:.6rem .8rem;text-align:center;">
+                                <span class="badge" style="background:#f0f4f1;color:var(--leaf);border:1px solid var(--line);font-weight:600;padding:.25rem .5rem;">
+                                    @active đang bán / @total tổng
+                                </span>
+                            </td>
+                            <td style="padding:.6rem .8rem;text-align:center;">
+                                @if (c.IsActive)
+                                {
+                                    <span style="color:#2e7d32;font-size:.75rem;font-weight:600;">● Hoạt động</span>
+                                }
+                                else
+                                {
+                                    <span style="color:#999;font-size:.75rem;">● Đã ẩn</span>
+                                }
+                            </td>
+                            <td style="padding:.6rem .8rem;text-align:right;">
+                                <div style="display:inline-flex;gap:.5rem;align-items:center;">
+                                    <a asp-action="Edit" asp-route-id="@c.CategoryId"
+                                       style="font-size:.78rem;color:var(--leaf);font-weight:600;">Sửa</a>
+                                    <span style="color:var(--line);">|</span>
+                                    <form asp-action="ToggleStatus" asp-route-id="@c.CategoryId" method="post" style="display:inline;margin:0;">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" style="background:none;border:none;padding:0;font-size:.78rem;color:@(c.IsActive ? "#795548" : "#2e7d32");cursor:pointer;font-weight:600;">
+                                            @(c.IsActive ? "Ẩn" : "Hiện")
+                                        </button>
+                                    </form>
+                                    <span style="color:var(--line);">|</span>
+                                    <a asp-action="Delete" asp-route-id="@c.CategoryId"
+                                       style="font-size:.78rem;color:var(--rose);font-weight:600;">Xóa</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top:2rem;display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;">
+            <a asp-controller="AdminProducts" asp-action="Index"
+               style="font-size:.8rem;color:var(--leaf);font-weight:600;">→ Quản lý sản phẩm & Tồn kho</a>
+            <a asp-controller="AdminOrders" asp-action="Index"
+               style="font-size:.8rem;color:var(--leaf);font-weight:600;">→ Xử lý đơn hàng</a>
+            <a asp-controller="Home" asp-action="Index"
+               style="font-size:.8rem;color:var(--muted);">→ Về trang chủ</a>
+        </div>
+    </div>
+</section>

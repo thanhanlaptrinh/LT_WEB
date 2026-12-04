@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LTW09.Controllers;
 
-public class OrdersController(FlowerShopDbContext db, UserManager<IdentityUser> users) : Controller
+public class OrdersController(FlowerShopDbContext db, UserManager<IdentityUser> users, ILogger<OrdersController> logger) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Checkout()
@@ -74,7 +74,7 @@ public class OrdersController(FlowerShopDbContext db, UserManager<IdentityUser> 
             };
             db.Customers.Add(customer);
         }
-        var subtotal = products.Sum(p => p.Price * quantities[p.ProductId]);
+        var subtotal = products.Sum(p => p.EffectivePrice * quantities[p.ProductId]);
         var fee = subtotal >= 500000m ? 0m : 30000m;
         var notes = new[] { model.IsAnonymousSender ? "Gửi ẩn danh" : null,
             model.DeliveryTimeSlot, model.CustomerNote }.Where(s => !string.IsNullOrWhiteSpace(s));
@@ -92,10 +92,11 @@ public class OrdersController(FlowerShopDbContext db, UserManager<IdentityUser> 
         foreach (var p in products)
         {
             var quantity = quantities[p.ProductId];
+            var unitPrice = p.EffectivePrice;
             order.Items.Add(new ShopOrderItem
             {
                 ProductId = p.ProductId, ProductName = p.Name, ImageUrl = p.ImageUrl,
-                UnitPrice = p.Price, Quantity = quantity, LineTotal = p.Price * quantity
+                UnitPrice = unitPrice, Quantity = quantity, LineTotal = unitPrice * quantity
             });
             p.StockQuantity -= quantity;
             p.UpdatedAt = DateTime.UtcNow;
@@ -108,6 +109,9 @@ public class OrdersController(FlowerShopDbContext db, UserManager<IdentityUser> 
         db.Orders.Add(order);
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
+
+        logger.LogInformation("Khách hàng đã đặt đơn thành công: Mã đơn {Code}, Tổng tiền {Total:N0}đ (Tạm tính: {Subtotal:N0}đ, Phí ship: {Fee:N0}đ, Mặt hàng: {Count})",
+            order.OrderCode, order.TotalAmount, order.Subtotal, order.DeliveryFee, order.Items.Count);
         TempData["LastOrderId"] = order.OrderId;
         return RedirectToAction(nameof(Confirmation), new { id = order.OrderId });
     }

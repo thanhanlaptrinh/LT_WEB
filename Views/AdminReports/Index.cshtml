@@ -1,0 +1,245 @@
+@model LTW09.ViewModels.RevenueReportViewModel
+@{
+    ViewData["Title"] = "Thống kê doanh thu";
+}
+
+<section class="section" style="background:var(--paper);min-height:85vh;">
+    <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
+            <div>
+                <p class="section-label">QUẢN TRỊ KINH DOANH</p>
+                <h1 style="font-size:2rem;margin:0;">Báo cáo & Thống kê doanh thu</h1>
+            </div>
+            <a asp-controller="AdminOrders" asp-action="Index" class="btn" style="border:1px solid var(--line);background:#fff;font-size:.82rem;padding:.5rem 1rem;">
+                📋 Danh sách đơn hàng
+            </a>
+        </div>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div style="background:#fff5f4;border-left:4px solid var(--rose);padding:1rem 1.2rem;margin-bottom:1.5rem;">
+                <ul style="margin:0;padding-left:1.2rem;font-size:.82rem;">
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <li>@error.ErrorMessage</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <!-- BỘ LỌC KHOẢNG NGÀY -->
+        <div style="background:#fff;border:1px solid var(--line);padding:1.2rem 1.5rem;margin-bottom:1.8rem;">
+            <form method="get" asp-action="Index" style="display:flex;align-items:flex-end;gap:1.2rem;flex-wrap:wrap;">
+                <div>
+                    <label style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:.3rem;">
+                        Từ ngày
+                    </label>
+                    <input type="date" name="fromDate" value="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
+                           class="form-control" style="border-radius:0;font-size:.85rem;padding:.4rem .8rem;" />
+                </div>
+                <div>
+                    <label style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:.3rem;">
+                        Đến ngày
+                    </label>
+                    <input type="date" name="toDate" value="@(Model.ToDate?.ToString("yyyy-MM-dd"))"
+                           class="form-control" style="border-radius:0;font-size:.85rem;padding:.4rem .8rem;" />
+                </div>
+                <div>
+                    <button type="submit" class="btn btn-petal" style="padding:.45rem 1.4rem;font-size:.84rem;">
+                        Lọc báo cáo
+                    </button>
+                </div>
+                <div style="margin-left:auto;display:flex;gap:.5rem;align-items:center;">
+                    <a href="@Url.Action("Index", new { fromDate = DateTime.Today.AddDays(-6).ToString("yyyy-MM-dd"), toDate = DateTime.Today.ToString("yyyy-MM-dd") })"
+                       style="font-size:.75rem;color:var(--leaf);text-decoration:underline;">7 ngày qua</a>
+                    <span style="color:var(--line);">|</span>
+                    <a href="@Url.Action("Index", new { fromDate = DateTime.Today.AddDays(-29).ToString("yyyy-MM-dd"), toDate = DateTime.Today.ToString("yyyy-MM-dd") })"
+                       style="font-size:.75rem;color:var(--leaf);text-decoration:underline;">30 ngày qua</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- 4 THẺ CHỈ SỐ KPI -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:1.2rem;margin-bottom:2rem;">
+            <!-- DOANH THU THỰC TẾ -->
+            <div style="background:#fff;border:1px solid var(--line);border-top:4px solid var(--leaf);padding:1.4rem;">
+                <p style="font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 .5rem 0;">
+                    DOANH THU THỰC TẾ (COMPLETED)
+                </p>
+                <div style="font-size:1.8rem;font-weight:700;color:var(--leaf);line-height:1.2;">
+                    @Model.TotalRevenue.ToString("N0") ₫
+                </div>
+                <small style="color:var(--muted);font-size:.7rem;display:block;margin-top:.4rem;">
+                    ✓ Chỉ tính các đơn giao thành công
+                </small>
+            </div>
+
+            <!-- ĐƠN THÀNH CÔNG -->
+            <div style="background:#fff;border:1px solid var(--line);border-top:4px solid #2e7d32;padding:1.4rem;">
+                <p style="font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 .5rem 0;">
+                    ĐƠN GIAO THÀNH CÔNG
+                </p>
+                <div style="font-size:1.8rem;font-weight:700;color:#2e7d32;line-height:1.2;">
+                    @Model.CompletedOrdersCount <span style="font-size:1rem;font-weight:400;color:var(--muted);">đơn</span>
+                </div>
+                <small style="color:var(--muted);font-size:.7rem;display:block;margin-top:.4rem;">
+                    Tổng số đơn hoàn tất chu trình
+                </small>
+            </div>
+
+            <!-- ĐƠN ĐANG XỬ LÝ -->
+            <div style="background:#fff;border:1px solid var(--line);border-top:4px solid #f57c00;padding:1.4rem;">
+                <p style="font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 .5rem 0;">
+                    ĐANG XỬ LÝ / ĐANG GIAO
+                </p>
+                <div style="font-size:1.8rem;font-weight:700;color:#f57c00;line-height:1.2;">
+                    @Model.ProcessingOrdersCount <span style="font-size:1rem;font-weight:400;color:var(--muted);">đơn</span>
+                </div>
+                <small style="color:var(--muted);font-size:.7rem;display:block;margin-top:.4rem;">
+                    Chờ duyệt, đang cắm hoặc đang giao
+                </small>
+            </div>
+
+            <!-- ĐƠN ĐÃ HỦY -->
+            <div style="background:#fff;border:1px solid var(--line);border-top:4px solid var(--rose);padding:1.4rem;">
+                <p style="font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 .5rem 0;">
+                    ĐƠN ĐÃ HỦY
+                </p>
+                <div style="font-size:1.8rem;font-weight:700;color:var(--rose);line-height:1.2;">
+                    @Model.CancelledOrdersCount <span style="font-size:1rem;font-weight:400;color:var(--muted);">đơn</span>
+                </div>
+                <small style="color:var(--muted);font-size:.7rem;display:block;margin-top:.4rem;">
+                    ⚠️ Không ghi nhận vào doanh thu
+                </small>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;margin-bottom:2rem;">
+            <!-- BẢNG DIỄN BIẾN DOANH THU THEO NGÀY -->
+            <div style="background:#fff;border:1px solid var(--line);padding:1.5rem;">
+                <h2 style="font-size:1.1rem;margin:0 0 1rem 0;">Diễn biến doanh thu theo ngày</h2>
+                @if (Model.DailyRevenues.Count == 0)
+                {
+                    <p style="color:var(--muted);font-size:.84rem;margin:1.5rem 0;">
+                        Không có đơn hàng hoàn tất trong khoảng thời gian đã chọn.
+                    </p>
+                }
+                else
+                {
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+                            <thead>
+                                <tr style="border-bottom:2px solid var(--line);text-align:left;">
+                                    <th style="padding:.5rem .7rem;">Ngày</th>
+                                    <th style="padding:.5rem .7rem;text-align:center;">Số đơn hoàn tất</th>
+                                    <th style="padding:.5rem .7rem;text-align:right;">Doanh thu (₫)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var d in Model.DailyRevenues)
+                                {
+                                    <tr style="border-bottom:1px solid var(--line);">
+                                        <td style="padding:.5rem .7rem;">@d.Date.ToString("dd/MM/yyyy")</td>
+                                        <td style="padding:.5rem .7rem;text-align:center;">@d.CompletedOrders</td>
+                                        <td style="padding:.5rem .7rem;text-align:right;font-weight:600;color:var(--leaf);">
+                                            @d.CompletedRevenue.ToString("N0") ₫
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr style="background:#fafafa;font-weight:700;">
+                                    <td style="padding:.6rem .7rem;">TỔNG CỘNG</td>
+                                    <td style="padding:.6rem .7rem;text-align:center;">@Model.CompletedOrdersCount</td>
+                                    <td style="padding:.6rem .7rem;text-align:right;color:var(--leaf);">
+                                        @Model.TotalRevenue.ToString("N0") ₫
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                }
+            </div>
+
+            <!-- BẢNG PHÂN BỔ TRẠNG THÁI -->
+            <div style="background:#fff;border:1px solid var(--line);padding:1.5rem;">
+                <h2 style="font-size:1.1rem;margin:0 0 1rem 0;">Cơ cấu trạng thái đơn</h2>
+                @if (Model.StatusBreakdown.Count == 0)
+                {
+                    <p style="color:var(--muted);font-size:.84rem;">Chưa có đơn hàng nào trong khoảng này.</p>
+                }
+                else
+                {
+                    <table style="width:100%;border-collapse:collapse;font-size:.8rem;">
+                        <thead>
+                            <tr style="border-bottom:2px solid var(--line);text-align:left;">
+                                <th style="padding:.5rem .4rem;">Trạng thái</th>
+                                <th style="padding:.5rem .4rem;text-align:center;">Số đơn</th>
+                                <th style="padding:.5rem .4rem;text-align:right;">Giá trị</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model.StatusBreakdown)
+                            {
+                                <tr style="border-bottom:1px solid var(--line);">
+                                    <td style="padding:.5rem .4rem;">
+                                        <span style="@(s.Status == "Completed" ? "color:#2e7d32;font-weight:600;" : s.Status == "Cancelled" ? "color:var(--rose);" : "")">
+                                            @s.DisplayStatus
+                                        </span>
+                                    </td>
+                                    <td style="padding:.5rem .4rem;text-align:center;">@s.OrderCount</td>
+                                    <td style="padding:.5rem .4rem;text-align:right;color:var(--muted);">
+                                        @s.TotalAmount.ToString("N0") ₫
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+
+        <!-- TOP 5 SẢN PHẨM BÁN CHẠY -->
+        <div style="background:#fff;border:1px solid var(--line);padding:1.5rem;margin-bottom:2rem;">
+            <h2 style="font-size:1.1rem;margin:0 0 1rem 0;">Top sản phẩm hoa bán chạy nhất (Từ đơn hoàn tất)</h2>
+            @if (Model.TopProducts.Count == 0)
+            {
+                <p style="color:var(--muted);font-size:.84rem;">Chưa có dữ liệu sản phẩm trong đơn hoàn tất kỳ này.</p>
+            }
+            else
+            {
+                <div style="overflow-x:auto;">
+                    <table style="width:100%;border-collapse:collapse;font-size:.82rem;">
+                        <thead>
+                            <tr style="border-bottom:2px solid var(--line);text-align:left;">
+                                <th style="padding:.6rem .8rem;">#</th>
+                                <th style="padding:.6rem .8rem;">Tên mẫu hoa</th>
+                                <th style="padding:.6rem .8rem;text-align:center;">Số lượng đã bán</th>
+                                <th style="padding:.6rem .8rem;text-align:right;">Tổng tiền mang về</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{ int rank = 1; }
+                            @foreach (var p in Model.TopProducts)
+                            {
+                                <tr style="border-bottom:1px solid var(--line);">
+                                    <td style="padding:.6rem .8rem;color:var(--muted);font-weight:600;">@rank</td>
+                                    <td style="padding:.6rem .8rem;"><strong>@p.ProductName</strong></td>
+                                    <td style="padding:.6rem .8rem;text-align:center;">
+                                        <span class="badge" style="background:var(--sage);color:var(--leaf);padding:.25rem .6rem;font-weight:600;">
+                                            @p.TotalQuantitySold bó
+                                        </span>
+                                    </td>
+                                    <td style="padding:.6rem .8rem;text-align:right;font-weight:600;color:var(--leaf);">
+                                        @p.TotalSalesAmount.ToString("N0") ₫
+                                    </td>
+                                </tr>
+                                rank++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</section>

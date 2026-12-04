@@ -1,0 +1,25 @@
+@model IEnumerable<LTW09.Models.Product>
+
+@if (Model != null && Model.Any())
+{
+    <section class="section" style="background:var(--sage-soft, #f7f9f7);padding:3rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);">
+        <div class="container">
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:1.8rem;flex-wrap:wrap;gap:1rem;">
+                <div>
+                    <p class="section-label" style="color:var(--leaf);margin-bottom:.3rem;">TUYỂN CHỌN ĐẶC BIỆT</p>
+                    <h2 style="font-size:1.8rem;margin:0;">Mẫu hoa nổi bật của tiệm</h2>
+                </div>
+                <a href="/Home/New" class="text-link" style="font-size:.84rem;font-weight:600;color:var(--leaf);">
+                    Xem tất cả mẫu hoa →
+                </a>
+            </div>
+
+            <div class="product-grid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));gap:1.5rem;">
+                @foreach (var p in Model)
+                {
+                    <partial name="_ProductCard" model="p" />
+                }
+            </div>
+        </div>
+    </section>
+}

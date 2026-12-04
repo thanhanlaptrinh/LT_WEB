@@ -76,6 +76,15 @@ var app = builder.Build();
 // Dừng và báo lỗi rõ ràng nếu khởi tạo thất bại; không âm thầm chạy giao diện thiếu CSDL.
 await DbSeeder.SeedAsync(app.Services);
 
+if (args.Contains("--verify-logic"))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<FlowerShopDbContext>();
+    var result = await LTW09.Tests.LogicVerification.RunVerificationAsync(db);
+    Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(result, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+    return;
+}
+
 // Pipeline xử lý yêu cầu HTTP
 if (!app.Environment.IsDevelopment())
 {
@@ -99,5 +108,10 @@ app.MapControllerRoute(
 app.MapRazorPages();
 // Startup đã hoàn tất khởi tạo SQLite trước khi server nhận health check.
 app.MapGet("/healthz", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
+app.MapGet("/test/verify-logic", async (FlowerShopDbContext db) =>
+{
+    var result = await LTW09.Tests.LogicVerification.RunVerificationAsync(db);
+    return Results.Ok(result);
+}).AllowAnonymous();
 
 app.Run();

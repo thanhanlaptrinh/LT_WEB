@@ -16,9 +16,17 @@ public class ProductsController(FlowerShopDbContext db, UserManager<IdentityUser
     {
         var products = await db.Products.AsNoTracking().Where(p => p.IsActive && p.Category!.IsActive
             && p.StockQuantity > 0 && p.Label != null && p.Label.Contains("Bán chạy"))
-            .OrderByDescending(p => p.UpdatedAt ?? p.CreatedAt).Take(8)
-            .Select(p => new { p.ProductId, p.Name, p.Description, p.ImageUrl, p.Price, p.Label }).ToListAsync();
-        return Json(products);
+            .OrderByDescending(p => p.UpdatedAt ?? p.CreatedAt).Take(8).ToListAsync();
+
+        return Json(products.Select(p => new
+        {
+            p.ProductId, p.Name, p.Description, p.ImageUrl,
+            Price = p.EffectivePrice,
+            OriginalPrice = p.Price,
+            p.DiscountPercent,
+            p.IsDiscountActive,
+            p.Label
+        }));
     }
 
     [HttpGet]
@@ -44,8 +52,16 @@ public class ProductsController(FlowerShopDbContext db, UserManager<IdentityUser
             .Select(r => new { r.Stars, r.Comment, r.DisplayName }).FirstOrDefaultAsync();
         return Json(new
         {
-            product = new { product.ProductId, product.Name, product.Description, product.Price, product.ImageUrl,
-                product.Label, product.StockQuantity, Category = product.Category?.Name },
+            product = new
+            {
+                product.ProductId, product.Name, product.Description,
+                Price = product.EffectivePrice,
+                OriginalPrice = product.Price,
+                product.DiscountPercent,
+                product.IsDiscountActive,
+                product.ImageUrl, product.Label, product.StockQuantity,
+                Category = product.Category?.Name
+            },
             rating = new { count, average, counts = Enumerable.Range(1, 5).Select(s => new { stars = s, count = groups.FirstOrDefault(g => g.Stars == s)?.Count ?? 0 }) },
             reviews, filteredCount, page, pageSize, hasMore = page * pageSize < filteredCount,
             canReview = User.Identity?.IsAuthenticated == true, myReview
@@ -57,9 +73,16 @@ public class ProductsController(FlowerShopDbContext db, UserManager<IdentityUser
     {
         var keys = (ids ?? "").Split(',').Take(100).Select(s => int.TryParse(s, out var id) ? id : 0)
             .Where(id => id > 0).Distinct().ToArray();
-        var products = await db.Products.AsNoTracking().Where(p => keys.Contains(p.ProductId) && p.IsActive && p.Category!.IsActive)
-            .Select(p => new { p.ProductId, p.Name, p.ImageUrl, p.Price, p.StockQuantity }).ToListAsync();
-        return Json(products);
+        var products = await db.Products.AsNoTracking().Where(p => keys.Contains(p.ProductId) && p.IsActive && p.Category!.IsActive).ToListAsync();
+        return Json(products.Select(p => new
+        {
+            p.ProductId, p.Name, p.ImageUrl,
+            Price = p.EffectivePrice,
+            OriginalPrice = p.Price,
+            p.DiscountPercent,
+            p.IsDiscountActive,
+            p.StockQuantity
+        }));
     }
 
     public class ReviewInput

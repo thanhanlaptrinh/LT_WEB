@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace LTW09.Controllers;
 
 [Authorize(Roles = "Admin,Manager,Nhân viên")]
-public class AdminOrdersController(FlowerShopDbContext db) : Controller
+public class AdminOrdersController(FlowerShopDbContext db, ILogger<AdminOrdersController> logger) : Controller
 {
     private static readonly string[] Flow = ["Pending", "Confirmed", "Preparing", "Shipping", "Completed"];
 
@@ -44,7 +44,7 @@ public class AdminOrdersController(FlowerShopDbContext db) : Controller
         if (order.Status is "Completed" or "Cancelled" ||
             (newStatus != "Cancelled" && Array.IndexOf(Flow, newStatus) <= Array.IndexOf(Flow, order.Status)))
         {
-            TempData["Error"] = "Không thể chuyển lùi trạng thái hoặc sửa đơn đã hoàn tất/đã hủy.";
+            if (TempData != null) TempData["Error"] = "Không thể chuyển lùi trạng thái hoặc sửa đơn đã hoàn tất/đã hủy.";
             return RedirectToAction(nameof(Details), new { id = orderId });
         }
         if (newStatus == "Cancelled")
@@ -63,11 +63,16 @@ public class AdminOrdersController(FlowerShopDbContext db) : Controller
                 });
             }
         }
+        var oldStatus = order.Status;
         order.Status = newStatus;
         order.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
-        TempData["Success"] = newStatus == "Cancelled" ? "Đã hủy đơn và hoàn kho." : "Đã cập nhật trạng thái đơn.";
+
+        logger.LogInformation("Người dùng {User} đã chuyển trạng thái đơn {Code} từ {OldStatus} sang {NewStatus}",
+            User?.Identity?.Name ?? "N/A", order.OrderCode, oldStatus, newStatus);
+
+        if (TempData != null) TempData["Success"] = newStatus == "Cancelled" ? "Đã hủy đơn và hoàn kho." : "Đã cập nhật trạng thái đơn.";
         return RedirectToAction(nameof(Details), new { id = orderId });
     }
 }

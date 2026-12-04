@@ -50,8 +50,18 @@
                                 }
                             </td>
                             <td style="padding:.5rem .8rem;color:var(--muted);">@(p.Category?.Name ?? "—")</td>
-                            <td style="padding:.5rem .8rem;text-align:right;font-weight:600;color:var(--leaf);">
-                                @p.Price.ToString("N0") ₫
+                            <td style="padding:.5rem .8rem;text-align:right;">
+                                @if (p.IsDiscountActive)
+                                {
+                                    <span style="font-weight:700;color:var(--rose);">@p.EffectivePrice.ToString("N0") ₫</span>
+                                    <br />
+                                    <span style="text-decoration:line-through;color:var(--muted);font-size:.7rem;">@p.Price.ToString("N0") ₫</span>
+                                    <span class="badge" style="background:#ffebee;color:var(--rose);font-size:.65rem;padding:.1rem .3rem;">-@p.DiscountPercent%</span>
+                                }
+                                else
+                                {
+                                    <span style="font-weight:600;color:var(--leaf);">@p.Price.ToString("N0") ₫</span>
+                                }
                             </td>
                             <td style="padding:.5rem .8rem;text-align:center;">
                                 <span style="@(p.StockQuantity <= 5 ? "color:var(--rose);font-weight:700;" : "")">

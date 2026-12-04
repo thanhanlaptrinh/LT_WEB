@@ -31,8 +31,18 @@ public class ProductFormViewModel
 
     [Required(ErrorMessage = "Vui lòng nhập giá.")]
     [Range(0, 99_999_999, ErrorMessage = "Giá phải từ 0 đến 99,999,999.")]
-    [Display(Name = "Giá (₫)")]
+    [Display(Name = "Giá gốc (₫)")]
     public decimal Price { get; set; }
+
+    [Range(0, 90, ErrorMessage = "Mức giảm giá phải từ 0% đến 90%.")]
+    [Display(Name = "Giảm giá (%)")]
+    public int DiscountPercent { get; set; } = 0;
+
+    [Display(Name = "Bắt đầu giảm")]
+    public DateTime? DiscountStartUtc { get; set; }
+
+    [Display(Name = "Kết thúc giảm")]
+    public DateTime? DiscountEndUtc { get; set; }
 
     [Range(0, int.MaxValue, ErrorMessage = "Tồn kho không âm.")]
     [Display(Name = "Tồn kho")]

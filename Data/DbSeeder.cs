@@ -128,6 +128,7 @@ public static class DbSeeder
                     Description = "Hồng Ohara kem phấn, cát tường trắng và thạch thảo tím mộng mơ.",
                     Label = "Lễ 20/10",
                     Price = 750000m,
+                    DiscountPercent = 20,
                     StockQuantity = 12,
                     ImageUrl = "/assets/pink-bouquet.jpg",
                     IsActive = true,

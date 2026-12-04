@@ -1,0 +1,20 @@
+@model IEnumerable<LTW09.ViewComponents.CategoryNavViewComponent.CategoryNavItem>
+
+<nav class="category-nav-widget" aria-label="Lọc theo danh mục hoa" style="margin-bottom:1.5rem;">
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:.4rem;">
+            Danh mục:
+        </span>
+        <a href="/Home/New" class="badge"
+           style="text-decoration:none;padding:.4rem .8rem;font-size:.8rem;border:1px solid var(--line);border-radius:20px;@(Model.All(m => !m.IsSelected) ? "background:var(--leaf);color:#fff;" : "background:#fff;color:var(--ink);")">
+            Tất cả
+        </a>
+        @foreach (var cat in Model)
+        {
+            <a href="/Home/New?category=@cat.Slug" class="badge"
+               style="text-decoration:none;padding:.4rem .8rem;font-size:.8rem;border:1px solid var(--line);border-radius:20px;@(cat.IsSelected ? "background:var(--leaf);color:#fff;" : "background:#fff;color:var(--ink);")">
+                @cat.Name <span style="opacity:.75;font-size:.72rem;">(@cat.ProductCount)</span>
+            </a>
+        }
+    </div>
+</nav>

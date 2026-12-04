@@ -1,23 +1,41 @@
 @model LTW09.Models.Product
-@{ var p = Model; }
+@{ 
+    var p = Model; 
+    var hasDiscount = p.IsDiscountActive;
+    var priceToUse = p.EffectivePrice;
+}
 <article class="product-card" data-product-card="@p.ProductId" data-category="@p.Category?.Slug" data-name="@p.Name @p.Description @p.Label">
     <div class="product-image">
         <button class="product-open-image" type="button" data-product-open="@p.ProductId" aria-label="Xem chi tiết @p.Name">
             <img src="@p.ImageUrl" alt="@p.Name" loading="lazy" />
         </button>
-        @if (!string.IsNullOrWhiteSpace(p.Label))
+        @if (hasDiscount)
+        {
+            <span class="product-ribbon" style="background:var(--rose);color:#fff;">-@p.DiscountPercent% GIẢM</span>
+        }
+        else if (!string.IsNullOrWhiteSpace(p.Label))
         {
             <span class="product-ribbon">@p.Label</span>
         }
         <button class="product-favorite" type="button" data-favorite="@p.ProductId" aria-pressed="false" aria-label="Yêu thích @p.Name">♡</button>
         <button class="quick-add" type="button" data-add="@p.ProductId" data-name="@p.Name"
-                data-price="@p.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-image="@p.ImageUrl"
+                data-price="@priceToUse.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-image="@p.ImageUrl"
                 disabled="@(p.StockQuantity <= 0)" aria-label="Thêm @p.Name vào giỏ">+</button>
     </div>
     <div class="product-info">
         <div class="product-meta">
             <h3><button type="button" data-product-open="@p.ProductId" class="product-title">@p.Name</button></h3>
-            <span class="product-price">@p.Price.ToString("N0") ₫</span>
+            <div class="product-price-box" style="text-align:right;">
+                @if (hasDiscount)
+                {
+                    <span class="product-price" style="color:var(--rose);font-weight:700;">@priceToUse.ToString("N0") ₫</span>
+                    <span style="display:block;text-decoration:line-through;color:var(--muted);font-size:.72rem;">@p.Price.ToString("N0") ₫</span>
+                }
+                else
+                {
+                    <span class="product-price">@p.Price.ToString("N0") ₫</span>
+                }
+            </div>
         </div>
         <p>@p.Description</p>
         <div class="product-card-bottom">

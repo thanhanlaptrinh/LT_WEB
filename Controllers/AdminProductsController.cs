@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace LTW09.Controllers;
 
 [Authorize(Roles = "Admin,Manager,Nhân viên")]
-public class AdminProductsController(FlowerShopDbContext db) : Controller
+public class AdminProductsController(FlowerShopDbContext db, ILogger<AdminProductsController> logger) : Controller
 {
     public async Task<IActionResult> Index() => View(await db.Products.AsNoTracking()
         .Include(p => p.Category).OrderByDescending(p => p.ProductId).ToListAsync());
@@ -34,7 +34,11 @@ public class AdminProductsController(FlowerShopDbContext db) : Controller
             AddMovement(product, product.StockQuantity, "Initial", "Tồn kho khi tạo sản phẩm");
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
-        TempData["Success"] = "Đã thêm sản phẩm.";
+
+        logger.LogInformation("Người dùng {User} đã tạo sản phẩm: {Name} (ID: {Id}, Giá: {Price:N0}đ, Giảm: {Discount}%)",
+            User?.Identity?.Name ?? "N/A", product.Name, product.ProductId, product.Price, product.DiscountPercent);
+
+        if (TempData != null) TempData["Success"] = "Đã thêm sản phẩm.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -47,7 +51,10 @@ public class AdminProductsController(FlowerShopDbContext db) : Controller
         {
             ProductId = p.ProductId, CategoryId = p.CategoryId, Name = p.Name, Slug = p.Slug,
             Description = p.Description, Label = p.Label, Price = p.Price, StockQuantity = p.StockQuantity,
-            ImageUrl = p.ImageUrl, IsActive = p.IsActive, IsFeatured = p.IsFeatured
+            ImageUrl = p.ImageUrl, IsActive = p.IsActive, IsFeatured = p.IsFeatured,
+            DiscountPercent = p.DiscountPercent,
+            DiscountStartUtc = p.DiscountStartUtc,
+            DiscountEndUtc = p.DiscountEndUtc
         });
     }
 
@@ -66,7 +73,11 @@ public class AdminProductsController(FlowerShopDbContext db) : Controller
         if (change != 0) AddMovement(product, change, "Adjustment", "Điều chỉnh tồn kho tại trang sửa sản phẩm");
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
-        TempData["Success"] = "Đã lưu sản phẩm và cập nhật lịch sử kho.";
+
+        logger.LogInformation("Người dùng {User} đã cập nhật sản phẩm {Id} ({Name}): Giá {Price:N0}đ, Giảm {Discount}%",
+            User?.Identity?.Name ?? "N/A", product.ProductId, product.Name, product.Price, product.DiscountPercent);
+
+        if (TempData != null) TempData["Success"] = "Đã lưu sản phẩm và cập nhật lịch sử kho.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -85,7 +96,11 @@ public class AdminProductsController(FlowerShopDbContext db) : Controller
         product.IsActive = false;
         product.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
-        TempData["Success"] = "Đã ẩn sản phẩm, giữ nguyên lịch sử đơn hàng.";
+
+        logger.LogInformation("Người dùng {User} đã ẩn sản phẩm: {Name} (ID: {Id})",
+            User?.Identity?.Name ?? "N/A", product.Name, product.ProductId);
+
+        if (TempData != null) TempData["Success"] = "Đã ẩn sản phẩm, giữ nguyên lịch sử đơn hàng.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -111,12 +126,21 @@ public class AdminProductsController(FlowerShopDbContext db) : Controller
             !(model.ImageUrl.StartsWith("/assets/", StringComparison.OrdinalIgnoreCase) ||
               Uri.TryCreate(model.ImageUrl, UriKind.Absolute, out var uri) && uri.Scheme == "https"))
             ModelState.AddModelError(nameof(model.ImageUrl), "Dùng ảnh /assets/... hoặc URL HTTPS.");
+
+        if (model.DiscountPercent < 0 || model.DiscountPercent > 90)
+            ModelState.AddModelError(nameof(model.DiscountPercent), "Mức giảm giá từ 0% đến 90%.");
+
+        if (model.DiscountStartUtc.HasValue && model.DiscountEndUtc.HasValue && model.DiscountStartUtc.Value > model.DiscountEndUtc.Value)
+            ModelState.AddModelError(nameof(model.DiscountEndUtc), "Thời gian kết thúc giảm giá phải sau hoặc bằng thời gian bắt đầu.");
     }
 
     private static void Apply(ProductFormViewModel model, Product p)
     {
         p.CategoryId = model.CategoryId; p.Name = model.Name.Trim(); p.Slug = model.Slug.Trim();
         p.Description = model.Description; p.Label = model.Label; p.Price = model.Price;
+        p.DiscountPercent = model.DiscountPercent;
+        p.DiscountStartUtc = model.DiscountStartUtc;
+        p.DiscountEndUtc = model.DiscountEndUtc;
         p.StockQuantity = model.StockQuantity;
         p.ImageUrl = string.IsNullOrWhiteSpace(model.ImageUrl) ? "/assets/tulips.jpg" : model.ImageUrl.Trim();
         p.IsActive = model.IsActive; p.IsFeatured = model.IsFeatured;

@@ -104,7 +104,11 @@
     byId('detail-category').textContent = product.category || 'HOA TƯƠI LÁ & NỤ';
     byId('detail-description').textContent = product.description || 'Mẫu hoa tươi được chuẩn bị theo đơn tại Lá & Nụ.';
     byId('detail-image').src = product.imageUrl; byId('detail-image').alt = product.name;
-    byId('detail-price').textContent = money(product.price);
+    if (product.isDiscountActive) {
+      byId('detail-price').innerHTML = `<span style="color:var(--rose);font-weight:700;">${money(product.price)}</span> <span style="text-decoration:line-through;color:var(--muted);font-size:.85rem;margin-left:.5rem;">${money(product.originalPrice)}</span> <span style="background:#ffebee;color:var(--rose);font-size:.75rem;padding:.15rem .4rem;font-weight:600;margin-left:.4rem;">-${product.discountPercent}%</span>`;
+    } else {
+      byId('detail-price').textContent = money(product.price);
+    }
     byId('detail-stock').textContent = product.stockQuantity > 0 ? `Còn ${product.stockQuantity} sản phẩm` : 'Tạm hết hàng';
     byId('detail-quantity').max = String(Math.min(100, Math.max(1, product.stockQuantity)));
     byId('detail-quantity').value = '1';

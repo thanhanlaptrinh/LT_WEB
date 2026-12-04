@@ -57,6 +57,9 @@
 <!-- Danh mục sản phẩm & Lọc Tag -->
 <section class="section collection-section" style="padding-top:3.5rem;">
     <div class="container">
+        <!-- ViewComponent 2: Thanh danh mục hoa động với số lượng sản phẩm từ server -->
+        @await Component.InvokeAsync("CategoryNav", new { selectedCategory = currentCategory })
+
         <!-- Controls & Filter Chips -->
         <div class="shop-controls flex-wrap">
             <div class="filter-list" role="group" aria-label="Lọc theo sự kiện và tag">

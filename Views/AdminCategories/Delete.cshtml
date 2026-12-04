@@ -1,0 +1,55 @@
+@model LTW09.Models.Category
+@{
+    ViewData["Title"] = "Xóa danh mục";
+    int productCount = ViewBag.ProductCount ?? 0;
+}
+
+<section class="section" style="background:var(--paper);min-height:80vh;">
+    <div class="container" style="max-width:600px;">
+        <p class="section-label">QUẢN TRỊ</p>
+        <h1 style="font-size:1.8rem;margin-bottom:1.5rem;color:var(--rose);">Xác nhận xóa / ẩn danh mục</h1>
+
+        <div style="background:#fff;border:1px solid var(--line);padding:2rem;">
+            @if (productCount > 0)
+            {
+                <div style="background:#fff8e1;border-left:4px solid #ffa000;padding:1rem 1.2rem;margin-bottom:1.5rem;font-size:.84rem;">
+                    <strong>⚠️ Bảo vệ toàn vẹn dữ liệu:</strong><br />
+                    Danh mục này hiện đang có <strong>@productCount</strong> sản phẩm liên kết. Để bảo toàn lịch sử đơn hàng và sản phẩm hiện tại, hệ thống <em>sẽ không xóa cứng</em> khỏi CSDL mà sẽ chuyển trạng thái sang <strong>ẨN</strong> (ngừng hiển thị ngoài website).
+                </div>
+            }
+            else
+            {
+                <div style="background:#ffebee;border-left:4px solid #f44336;padding:1rem 1.2rem;margin-bottom:1.5rem;font-size:.84rem;">
+                    <strong>Xác nhận xóa:</strong> Danh mục này không có sản phẩm nào liên kết. Thao tác xóa sẽ loại bỏ danh mục này hoàn toàn.
+                </div>
+            }
+
+            <dl style="display:grid;grid-template-columns:120px 1fr;gap:.6rem;font-size:.85rem;margin-bottom:1.5rem;">
+                <dt style="color:var(--muted);">Tên danh mục:</dt>
+                <dd><strong>@Model.Name</strong></dd>
+
+                <dt style="color:var(--muted);">Slug (URL):</dt>
+                <dd><code>@Model.Slug</code></dd>
+
+                <dt style="color:var(--muted);">Mô tả:</dt>
+                <dd>@(string.IsNullOrWhiteSpace(Model.Description) ? "—" : Model.Description)</dd>
+
+                <dt style="color:var(--muted);">Trạng thái:</dt>
+                <dd>@(Model.IsActive ? "Đang hoạt động" : "Đã ẩn")</dd>
+
+                <dt style="color:var(--muted);">Sản phẩm:</dt>
+                <dd><strong>@productCount</strong> sản phẩm</dd>
+            </dl>
+
+            <form asp-action="Delete" asp-route-id="@Model.CategoryId" method="post">
+                @Html.AntiForgeryToken()
+                <div style="display:flex;gap:1rem;align-items:center;">
+                    <button type="submit" class="btn" style="background:var(--rose);color:#fff;border-radius:0;padding:.6rem 1.4rem;font-weight:600;font-size:.84rem;">
+                        @(productCount > 0 ? "Xác nhận ẩn danh mục" : "Xác nhận xóa vĩnh viễn")
+                    </button>
+                    <a asp-action="Index" style="font-size:.84rem;color:var(--muted);text-decoration:underline;">Hủy bỏ</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

@@ -49,7 +49,7 @@
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
         <div>
             <label asp-for="Price" style="font-size:.75rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;display:block;margin-bottom:.3rem;"></label>
-            <input asp-for="Price" type="number" min="0" class="form-control" style="border-radius:0;" placeholder="590000" />
+            <input asp-for="Price" type="number" min="0" class="form-control" style="border-radius:0;" placeholder="590000" id="inputPrice" />
             <span asp-validation-for="Price" class="text-danger" style="font-size:.75rem;"></span>
         </div>
         <div>
@@ -57,6 +57,39 @@
             <input asp-for="StockQuantity" type="number" min="0" class="form-control" style="border-radius:0;" placeholder="10" />
             <span asp-validation-for="StockQuantity" class="text-danger" style="font-size:.75rem;"></span>
         </div>
+    </div>
+
+    <!-- KHUYẾN MÃI GIẢM GIÁ (NGHIỆP VỤ THỰC TẾ) -->
+    <div style="background:#fbfbfb;border:1px dashed var(--line);padding:1rem;margin-top:.3rem;">
+        <p style="font-size:.75rem;font-weight:700;color:var(--rose);margin-bottom:.6rem;text-transform:uppercase;letter-spacing:.06em;">
+            🏷️ Cấu hình khuyến mãi giảm giá
+        </p>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem;">
+            <div>
+                <label asp-for="DiscountPercent" style="font-size:.72rem;font-weight:600;display:block;margin-bottom:.2rem;"></label>
+                <div class="input-group">
+                    <input asp-for="DiscountPercent" type="number" min="0" max="90" class="form-control" style="border-radius:0;" id="inputDiscount" />
+                    <span class="input-group-text" style="border-radius:0;font-size:.8rem;">%</span>
+                </div>
+                <span asp-validation-for="DiscountPercent" class="text-danger" style="font-size:.7rem;"></span>
+            </div>
+            <div>
+                <label asp-for="DiscountStartUtc" style="font-size:.72rem;font-weight:600;display:block;margin-bottom:.2rem;">Từ ngày</label>
+                <input asp-for="DiscountStartUtc" type="datetime-local" class="form-control" style="border-radius:0;" />
+                <span asp-validation-for="DiscountStartUtc" class="text-danger" style="font-size:.7rem;"></span>
+            </div>
+            <div>
+                <label asp-for="DiscountEndUtc" style="font-size:.72rem;font-weight:600;display:block;margin-bottom:.2rem;">Đến ngày</label>
+                <input asp-for="DiscountEndUtc" type="datetime-local" class="form-control" style="border-radius:0;" />
+                <span asp-validation-for="DiscountEndUtc" class="text-danger" style="font-size:.7rem;"></span>
+            </div>
+        </div>
+        <div id="effectivePricePreview" style="margin-top:.6rem;font-size:.78rem;color:var(--leaf);display:none;">
+            ✦ Giá sau giảm áp dụng: <strong id="previewAmount">0 ₫</strong>
+        </div>
+        <small style="color:var(--muted);font-size:.7rem;display:block;margin-top:.4rem;">
+            * Đặt mức giảm từ 1% đến 90%. Để trống ngày nếu muốn áp dụng vô thời hạn. Khuyến mãi tự ngừng khi quá hạn mà không cần can thiệp.
+        </small>
     </div>
 
     <div>
@@ -77,3 +110,28 @@
         </div>
     </div>
 </div>
+
+<script>
+    (function() {
+        const priceEl = document.getElementById('inputPrice');
+        const discountEl = document.getElementById('inputDiscount');
+        const previewEl = document.getElementById('effectivePricePreview');
+        const previewAmount = document.getElementById('previewAmount');
+
+        function updatePreview() {
+            const price = parseFloat(priceEl?.value) || 0;
+            const discount = parseInt(discountEl?.value) || 0;
+            if (discount > 0 && price > 0) {
+                const eff = Math.round(price * (100 - discount) / 100);
+                previewAmount.textContent = eff.toLocaleString('vi-VN') + ' ₫ (Giảm ' + discount + '%)';
+                previewEl.style.display = 'block';
+            } else {
+                previewEl.style.display = 'none';
+            }
+        }
+
+        priceEl?.addEventListener('input', updatePreview);
+        discountEl?.addEventListener('input', updatePreview);
+        updatePreview();
+    })();
+</script>
